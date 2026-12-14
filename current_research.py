@@ -69,7 +69,12 @@ def league_data(slug,name,expected,teams,now,getter=fetch):
     url=f"https://api.openligadb.de/getmatchdata/{slug}/{season}"
     data={"league":name,"slug":slug,"source":url,"season":season,"status":"blocked","fixtures":[]}
     try:
-        rows,quality=normalize(getter(url),today,expected,teams)
+        raw=getter(url)
+        data["quality"]=assess(raw,today,expected)
+        if data["quality"]["status"]!="candidate":
+            data["reason"]="Källdatan uppfyller inte kraven på aktualitet, resultat och komplett säsong"
+            return data,[]
+        rows,quality=normalize(raw,today,expected,teams)
         data["quality"]=quality
         for r in sorted(rows,key=lambda x:x["kickoff_utc"]):
             d=datetime.fromisoformat(r["day"]).date()
@@ -81,7 +86,7 @@ def league_data(slug,name,expected,teams,now,getter=fetch):
         return data, rows
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError,OSError) as exc:
         data["fixtures"]=[]
-        data["reason"]="Datakvalitet, schema eller hämtning underkänd"
+        data["reason"]="Hämtning misslyckades" if isinstance(exc,OSError) else "Matchidentitet, schema eller data underkänd"
         return data, []
 
 def dump(path,obj):
