@@ -31,6 +31,11 @@ on:
       - 'test_match_detail.py'
       - 'league_registry.py'
       - 'test_league_registry.py'
+      - 'match-center.js'
+      - 'match-center.html'
+      - 'test_match_center.cjs'
+      - 'release25.py'
+      - 'test_release25.py'
   schedule:
     - cron: '17 1,7,13,19 * * *'
 permissions:
@@ -176,6 +181,12 @@ jobs:
         run: python -m unittest -v test_match_detail
       - name: Publish detailed match analysis
         run: python match_detail.py --site "$RUNNER_TEMP/football-ai/public_site"
+      - name: Test match center filters and local preferences
+        run: node --test test_match_center.cjs
+      - name: Verify release integrity
+        run: python -m unittest -v test_release25
+      - name: Assemble Football AI 2.5
+        run: python release25.py --site "$RUNNER_TEMP/football-ai/public_site"
       - name: Package website only
         uses: actions/upload-pages-artifact@v4
         with:

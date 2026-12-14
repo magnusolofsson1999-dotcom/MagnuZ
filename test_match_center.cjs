@@ -1,0 +1,12 @@
+const test=require("node:test"),assert=require("node:assert/strict"),C=require("./match-center.js");
+const now=new Date("2026-12-14T12:00:00Z");
+const p={home_win:.5,draw:.25,away_win:.25,over_1_5:.8,over_2_5:.6,over_3_5:.3,btts:.5};
+const m={id:1,home:"Köln",away:"Bayern",kickoff_utc:"2026-12-18T19:00:00Z",probabilities:p};
+const report={version:"1.3",created_utc:"2026-12-14T08:00:00Z",valid_until:"2026-12-15T08:00:00Z",london_day:"2026-12-14",leagues:[{slug:"bl1",status:"ok",quality:{status:"candidate"},fixtures:[m]}]};
+test("fresh data",()=>assert.equal(C.flatten(report,now).length,1));
+test("stale and future reports rejected",()=>{assert.equal(C.flatten(report,new Date("2026-12-15T00:01:00Z")).length,0);assert.equal(C.flatten(report,new Date("2026-12-14T07:00:00Z")).length,0)});
+test("started fixture and invalid probabilities rejected",()=>{assert.equal(C.validFixture({...m,kickoff_utc:"2026-12-14T10:00:00Z"},now),false);assert.equal(C.validFixture({...m,probabilities:{...p,home_win:.9}},now),false)});
+test("blocked and duplicate data",()=>{assert.equal(C.flatten({...report,leagues:[{...report.leagues[0],status:"blocked"}]},now).length,0);assert.equal(C.flatten({...report,leagues:[{...report.leagues[0],fixtures:[m,m]}]},now).length,1)});
+test("accent-insensitive filters, favorites and date",()=>{const r=C.flatten(report,now);assert.equal(C.filter(r,{query:"koln",league:"bl1",day:"2026-12-18",onlyFavorites:true,favorites:["bl1:Köln"]}).length,1);assert.equal(C.filter(r,{league:"pl"}).length,0);assert.equal(C.filter(r,{onlyFavorites:true,favorites:[]}).length,0)});
+test("Swedish match date",()=>assert.equal(C.zonedDay(new Date("2026-12-14T23:30:00Z"),"Europe/Stockholm"),"2026-12-15"));
+test("local preferences and invalid storage",()=>{let p=C.toggle({},"bl1:Köln");assert.deepEqual(p.favorites,["bl1:Köln"]);assert.deepEqual(C.toggle(p,"bl1:Köln").favorites,[]);assert.deepEqual(C.readPrefs({getItem(){throw Error()}}).favorites,[]);assert.equal(C.savePrefs(null,p),false);assert.deepEqual(C.safePrefs('invalid').favorites,[])});
