@@ -25,13 +25,13 @@ def validate(current,details,performance,ledger,now):
         if slug not in NAMES or slug in seen:raise ValueError("Invalid league registry")
         seen.add(slug);n=0
         if l["status"]=="ok":
-            if l.get("quality",{}).get("status")!="candidate":raise ValueError("Unvalidated forecasts")
+            if (l.get("quality") or {}).get("status")!="candidate":raise ValueError("Unvalidated forecasts")
             for m in l["fixtures"]:
                 key=(slug,m["id"])
                 if key in forecasts or not check_probs(m["probabilities"]):raise ValueError("Invalid or duplicate forecast")
                 forecasts[key]=m;n+=1
         elif l["fixtures"]:raise ValueError("Blocked league has forecasts")
-        quality.append({"league":NAMES[slug],"slug":slug,"status":l["status"],"forecasts":n,"last_result":l.get("quality",{}).get("latest")})
+        quality.append({"league":NAMES[slug],"slug":slug,"status":l["status"],"forecasts":n,"last_result":(l.get("quality") or {}).get("latest")})
     if seen!=set(NAMES):raise ValueError("Incomplete league registry")
     found=set()
     for m in details["matches"]:
