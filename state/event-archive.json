@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "season": "2017/18",
+  "source": "https://doi.org/10.6084/m9.figshare.c.4415000.v5",
+  "download": "https://ndownloader.figshare.com/files/14464685",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Pappalardo, Luca; Massucco, Emanuele (2019): Soccer match event dataset. Wyscout event data.",
+  "sha256": "877e015b716ffdeea18f04418e3f24fed307ed03c37ff305cabe1f47c4822a45",
+  "leagues": [
+    {
+      "league": "Premier League",
+      "matches": 380,
+      "events": 643150,
+      "distinct_player_ids": 514,
+      "metrics": {
+        "corners": {
+          "mean": 10.289473684210526,
+          "median": 10.0,
+          "min": 2,
+          "max": 21,
+          "threshold": 9.5,
+          "above_count": 220,
+          "above_fraction": 0.5789473684210527
+        },
+        "shots": {
+          "mean": 23.371052631578948,
+          "median": 23.0,
+          "min": 10,
+          "max": 43,
+          "threshold": 24.5,
+          "above_count": 158,
+          "above_fraction": 0.41578947368421054
+        },
+        "fouls": {
+          "mean": 21.41578947368421,
+          "median": 21.0,
+          "min": 8,
+          "max": 38,
+          "threshold": 24.5,
+          "above_count": 97,
+          "above_fraction": 0.25526315789473686
+        }
+      }
+    },
+    {
+      "league": "Bundesliga",
+      "matches": 306,
+      "events": 519407,
+      "distinct_player_ids": 473,
+      "metrics": {
+        "corners": {
+          "mean": 9.447712418300654,
+          "median": 9.0,
+          "min": 2,
+          "max": 20,
+          "threshold": 9.5,
+          "above_count": 145,
+          "above_fraction": 0.4738562091503268
+        },
+        "shots": {
+          "mean": 23.823529411764707,
+          "median": 23.0,
+          "min": 11,
+          "max": 39,
+          "threshold": 24.5,
+          "above_count": 128,
+          "above_fraction": 0.41830065359477125
+        },
+        "fouls": {
+          "mean": 28.287581699346404,
+          "median": 29.0,
+          "min": 10,
+          "max": 48,
+          "threshold": 24.5,
+          "above_count": 220,
+          "above_fraction": 0.7189542483660131
+        }
+      }
+    },
+    {
+      "league": "La Liga",
+      "matches": 380,
+      "events": 628659,
+      "distinct_player_ids": 557,
+      "metrics": {
+        "corners": {
+          "mean": 9.805263157894737,
+          "median": 10.0,
+          "min": 2,
+          "max": 18,
+          "threshold": 9.5,
+          "above_count": 201,
+          "above_fraction": 0.5289473684210526
+        },
+        "shots": {
+          "mean": 22.486842105263158,
+          "median": 22.0,
+          "min": 9,
+          "max": 43,
+          "threshold": 24.5,
+          "above_count": 115,
+          "above_fraction": 0.3026315789473684
+        },
+        "fouls": {
+          "mean": 28.855263157894736,
+          "median": 29.0,
+          "min": 12,
+          "max": 53,
+          "threshold": 24.5,
+          "above_count": 282,
+          "above_fraction": 0.7421052631578947
+        }
+      }
+    },
+    {
+      "league": "Serie A",
+      "matches": 380,
+      "events": 647372,
+      "distinct_player_ids": 533,
+      "metrics": {
+        "corners": {
+          "mean": 10.305263157894737,
+          "median": 10.0,
+          "min": 2,
+          "max": 21,
+          "threshold": 9.5,
+          "above_count": 215,
+          "above_fraction": 0.5657894736842105
+        },
+        "shots": {
+          "mean": 24.597368421052632,
+          "median": 24.0,
+          "min": 10,
+          "max": 47,
+          "threshold": 24.5,
+          "above_count": 187,
+          "above_fraction": 0.4921052631578947
+        },
+        "fouls": {
+          "mean": 26.3,
+          "median": 26.0,
+          "min": 8,
+          "max": 46,
+          "threshold": 24.5,
+          "above_count": 211,
+          "above_fraction": 0.5552631578947368
+        }
+      }
+    },
+    {
+      "league": "Ligue 1",
+      "matches": 380,
+      "events": 632807,
+      "distinct_player_ids": 541,
+      "metrics": {
+        "corners": {
+          "mean": 9.836842105263157,
+          "median": 9.5,
+          "min": 2,
+          "max": 23,
+          "threshold": 9.5,
+          "above_count": 190,
+          "above_fraction": 0.5
+        },
+        "shots": {
+          "mean": 23.623684210526317,
+          "median": 24.0,
+          "min": 10,
+          "max": 40,
+          "threshold": 24.5,
+          "above_count": 167,
+          "above_fraction": 0.4394736842105263
+        },
+        "fouls": {
+          "mean": 26.847368421052632,
+          "median": 26.5,
+          "min": 11,
+          "max": 46,
+          "threshold": 24.5,
+          "above_count": 251,
+          "above_fraction": 0.6605263157894737
+        }
+      }
+    }
+  ]
+}
