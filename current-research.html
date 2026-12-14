@@ -1,0 +1,27 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b28"><title>Football AI – Aktuella matchprognoser</title><style>body{background:#101b28;color:#f1f5f9;font:15px/1.5 system-ui;margin:0}main{max-width:760px;margin:auto;padding:20px}section{background:#1b2b3c;border:1px solid #34495d;border-radius:14px;padding:16px;margin:15px 0}article{border-top:1px solid #34495d;padding:12px 0}a{color:#8edfc8}p,small{color:#aec2d2}h3{margin:0 0 5px}dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0}dd{margin:0;font-variant-numeric:tabular-nums}dt{color:#aec2d2}</style></head><body><main><a href="./">← Football AI</a><h1>Aktuella matchprognoser</h1><p>Experimentell målmodell för Premier League och Bundesliga. Modellsannolikheter, inte odds eller spelrekommendationer. Ingen verifierad framtida träffsäkerhet.</p><p id="status" role="status">Kontrollerar aktualitet …</p><div id="matches"></div><section><h2>Metod och källa</h2><p>Poissonmodell med innevarande säsongs tidigare resultat, fem priormatcher mot ligasnittet och minst fem tidigare hemma- respektive bortamatcher. Ingen laguppställningsdata, skador, hörnor, skott eller bookmakerodds.</p><p>Data: <a href="https://www.openligadb.de/en/license">OpenLigaDB</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>). Normaliserat källunderlag erbjuds nedan när data godkänts.</p><div id="sources"></div></section></main><script>
+const $=id=>document.getElementById(id);
+function el(tag,text,parent){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(parent)parent.append(n);return n}
+function clear(message){$('matches').replaceChildren();$('sources').replaceChildren();$('status').textContent=message}
+const fmt=new Intl.DateTimeFormat('sv-SE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Stockholm'});
+const london=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'});
+function ukDay(d){const parts=Object.fromEntries(london.formatToParts(d).map(p=>[p.type,p.value]));return parts.year+'-'+parts.month+'-'+parts.day}
+const pct=x=>(100*x).toFixed(1).replace('.',',')+' %';
+let serial=0;
+async function refresh(){const id=++serial;clear('Kontrollerar aktualitet …');try{
+if(!navigator.onLine)throw Error('offline');
+const r=await fetch('current-research.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('fetch');const data=await r.json();if(id!==serial)return;
+const now=new Date(), made=new Date(data.created_utc),expires=new Date(data.valid_until);
+if(!Number.isFinite(+made)||!Number.isFinite(+expires)||made>now||now>=expires||now-made>86400000||data.london_day!==ukDay(now)||!navigator.onLine)throw Error('stale');
+let total=0;
+for(const league of data.leagues){const box=el('section',null,$('matches'));el('h2',league.league,box);
+if(league.data_file&&/^openligadb-(pl|bl1)\.json$/.test(league.data_file)){const a=el('a',league.league+' – normaliserad data (JSON, ODbL)',$('sources'));a.href=league.data_file;el('br',null,$('sources'))}
+let count=0;if(league.status==='ok'){for(const m of league.fixtures){const kickoff=new Date(m.kickoff_utc),p=m.probabilities;const keys=['home_win','draw','away_win','over_1_5','over_2_5','over_3_5','btts'];
+if(!Number.isFinite(+kickoff)||kickoff<=now||!keys.every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=1)||Math.abs(p.home_win+p.draw+p.away_win-1)>.0001)continue;
+const a=el('article',null,box);el('h3',m.home+' – '+m.away,a);el('small',fmt.format(kickoff)+' (svensk tid)',a);const dl=el('dl',null,a);
+for(const [label,k] of [['Hemma','home_win'],['Oavgjort','draw'],['Borta','away_win'],['Över 1,5 mål','over_1_5'],['Över 2,5 mål','over_2_5'],['Över 3,5 mål','over_3_5'],['Båda gör mål','btts']]){el('dt',label,dl);el('dd',pct(p[k]),dl)}
+el('small',p.training_matches+' tidigare ligamatcher · hemma '+p.home_samples+' / borta '+p.away_samples+' observationer',a);count++;total++}}
+if(!count)el('p','Inga aktuella godkända prognoser.',box)}
+$('status').textContent=total+' aktuella prognoser · uppdaterad '+fmt.format(made);
+}catch(e){if(id===serial)clear('Inga verifierat aktuella prognoser. Kontrollera uppkopplingen eller invänta en ny analys.')}} 
+addEventListener('offline',()=>{serial++;clear('Offline – aktuella prognoser döljs.')});addEventListener('online',refresh);addEventListener('pageshow',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});setInterval(()=>{if(!document.hidden)refresh()},60000);refresh();
+</script></body></html>
