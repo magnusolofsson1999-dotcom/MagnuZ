@@ -6,7 +6,7 @@ from league_registry import NAMES
 from prospective import check_probs, moment
 from mobile_home import decorate, Links
 
-RELEASE="2.7"
+RELEASE="10.0"
 FILES=("index.html","current-research.html","match-detail.html","data-health.html","prospective-results.html","benchmark.html","shadow.html","team-explorer.html","event-archive.html","research-archive.html","legacy.html","manifest.webmanifest","sw.js","icon-192.png","icon-512.png","apple-touch-icon.png")
 def load(path):
     if not path.is_file() or path.is_symlink():raise ValueError("Missing or unsafe "+path.name)
@@ -91,7 +91,7 @@ def assemble(site,now=None,templates=None):
         if name not in links.hrefs:raise ValueError("Release link missing: "+name)
     sw=site/"sw.js";s=sw.read_text(encoding="utf-8")
     if "football-ai-pwa-free-v19" not in s:raise ValueError("Unexpected service worker")
-    sw.write_text(s.replace("football-ai-pwa-free-v19","football-ai-pwa-free-v25"),encoding="utf-8")
+    sw.write_text(s.replace("football-ai-pwa-free-v19","football-ai-pwa-free-v100"),encoding="utf-8")
     print(json.dumps({"release":result},ensure_ascii=False))
     return result
 
