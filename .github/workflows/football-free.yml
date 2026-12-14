@@ -36,6 +36,8 @@ on:
       - 'test_match_center.cjs'
       - 'release25.py'
       - 'test_release25.py'
+      - 'state_guard.py'
+      - 'test_state_guard.py'
   schedule:
     - cron: '17 1,7,13,19 * * *'
 permissions:
@@ -53,6 +55,8 @@ jobs:
       pages: read
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
@@ -92,13 +96,6 @@ jobs:
           if [ -f "$RUNNER_TEMP/football-ai/.free-state/daily.sqlite" ]; then
             mkdir -p state
             cp "$RUNNER_TEMP/football-ai/.free-state/daily.sqlite" state/daily.sqlite
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -- state/daily.sqlite
-            if ! git diff --cached --quiet; then
-              git commit -m 'Update research match ledger [skip ci]'
-              git push origin HEAD:main
-            fi
           fi
       - name: Verify source audit
         run: python -m unittest -v test_source_health
@@ -132,13 +129,6 @@ jobs:
           python prospective.py --site "$RUNNER_TEMP/football-ai/public_site" --state state/prospective-ledger.json
           python benchmark.py --site "$RUNNER_TEMP/football-ai/public_site" --state state/benchmark-ledger.json --ledger state/prospective-ledger.json
           python shadow.py --site "$RUNNER_TEMP/football-ai/public_site" --state state/shadow-ledger.json --benchmark state/benchmark-ledger.json --ledger state/prospective-ledger.json
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- state/prospective-ledger.json state/benchmark-ledger.json state/shadow-ledger.json
-          if ! git diff --cached --quiet; then
-            git commit -m 'Update prospective research ledger [skip ci]'
-            git push origin HEAD:main
-          fi
       - name: Verify historical event analysis
         run: python -m unittest -v test_event_archive
       - name: Publish historical event statistics
@@ -146,15 +136,6 @@ jobs:
           refresh=""
           if [ "$GITHUB_EVENT_NAME" = "push" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then refresh="--refresh"; fi
           python event_archive.py --site "$RUNNER_TEMP/football-ai/public_site" --state state/event-archive.json $refresh
-          if [ -f state/event-archive.json ]; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -- state/event-archive.json
-            if ! git diff --cached --quiet; then
-              git commit -m 'Save historical event research summary [skip ci]'
-              git push origin HEAD:main
-            fi
-          fi
       - name: Verify team and player statistics
         run: python -m unittest -v test_team_explorer
       - name: Publish historical team and player explorer
@@ -162,15 +143,6 @@ jobs:
           refresh=""
           if [ "$GITHUB_EVENT_NAME" = "push" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then refresh="--refresh"; fi
           python team_explorer.py --site "$RUNNER_TEMP/football-ai/public_site" --state state/team-explorer.json $refresh
-          if [ -f state/team-explorer.json ]; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -- state/team-explorer.json
-            if ! git diff --cached --quiet; then
-              git commit -m 'Save historical team and player statistics [skip ci]'
-              git push origin HEAD:main
-            fi
-          fi
       - name: Verify mobile dashboard
         run: python -m unittest -v test_mobile_home
       - name: Assemble mobile dashboard and navigation
@@ -185,13 +157,28 @@ jobs:
         run: node --test test_match_center.cjs
       - name: Verify release integrity
         run: python -m unittest -v test_release25
-      - name: Assemble Football AI 2.5
+      - name: Verify frozen forecast ledger integrity
+        run: |
+          python -m unittest -v test_state_guard
+          python state_guard.py --root .
+      - name: Assemble Football AI 2.6
         run: python release25.py --site "$RUNNER_TEMP/football-ai/public_site"
       - name: Package website only
         uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/football-ai/public_site
           retention-days: 1
+      - name: Persist validated research state in one commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for path in state/daily.sqlite state/prospective-ledger.json state/benchmark-ledger.json state/shadow-ledger.json state/event-archive.json state/team-explorer.json; do
+            if [ -f "$path" ]; then git add -- "$path"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m 'Persist validated research state [skip ci]'
+            git push origin HEAD:main
+          fi
   deploy:
     needs: build
     runs-on: ubuntu-latest
