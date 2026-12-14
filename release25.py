@@ -6,7 +6,7 @@ from league_registry import NAMES
 from prospective import check_probs, moment
 from mobile_home import decorate, Links
 
-RELEASE="2.6"
+RELEASE="2.7"
 FILES=("index.html","current-research.html","match-detail.html","data-health.html","prospective-results.html","benchmark.html","shadow.html","team-explorer.html","event-archive.html","research-archive.html","legacy.html","manifest.webmanifest","sw.js","icon-192.png","icon-512.png","apple-touch-icon.png")
 def load(path):
     if not path.is_file() or path.is_symlink():raise ValueError("Missing or unsafe "+path.name)
