@@ -26,6 +26,9 @@ on:
       - 'mobile_home.py'
       - 'mobile-home.html'
       - 'test_mobile_home.py'
+      - 'match_detail.py'
+      - 'match-detail.html'
+      - 'test_match_detail.py'
   schedule:
     - cron: '17 1,7,13,19 * * *'
 permissions:
@@ -165,6 +168,10 @@ jobs:
         run: python -m unittest -v test_mobile_home
       - name: Assemble mobile dashboard and navigation
         run: python mobile_home.py --site "$RUNNER_TEMP/football-ai/public_site"
+      - name: Verify detailed match analysis
+        run: python -m unittest -v test_match_detail
+      - name: Publish detailed match analysis
+        run: python match_detail.py --site "$RUNNER_TEMP/football-ai/public_site"
       - name: Package website only
         uses: actions/upload-pages-artifact@v4
         with:
