@@ -6,7 +6,7 @@ from pathlib import Path
 KEYS=("home_win","draw","away_win","over_1_5","over_2_5","over_3_5","btts")
 ATTR="OpenLigaDB (ODbL 1.0), https://www.openligadb.de/en/license"
 LICENSE="https://opendatacommons.org/licenses/odbl/1-0/"
-NAMES={"pl":"Premier League","bl1":"Bundesliga"}
+from league_registry import NAMES
 MODEL="1.3"
 
 def moment(value):

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from source_health import fetch, assess, UK
 
-LEAGUES = (("pl", "Premier League", 380, 20), ("bl1", "Bundesliga", 306, 18))
+from league_registry import LEAGUES
 ATTR = "Data: OpenLigaDB (ODbL 1.0), https://www.openligadb.de/en/license"
 LICENSE = "https://opendatacommons.org/licenses/odbl/1-0/"
 

@@ -3,6 +3,7 @@ import argparse, html, json, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from league_registry import LEAGUES
 
 URL = "https://api.openligadb.de/getmatchdata/bl1/"
 UK = ZoneInfo("Europe/London")
@@ -49,19 +50,24 @@ def publish(report_path,site,today=None,getter=fetch):
     for league,v in raw.get("leagues",{}).items():
         if league not in ("E0","D1","SP1","I1","F1"):continue
         leagues.append({"league":league,"latest":v.get("latest"),"blocked":bool(v.get("blocked")),"reasons":[str(x) for x in v.get("reasons",[])]})
-    result={"day":str(today),"openfootball":{"status":raw.get("status","unavailable"),"history":raw.get("history"),"leagues":leagues},"openligadb":probe(today,getter),"openligadb_pl":probe(today,getter,"pl",380),"odds":"not_connected"}
+    result={"day":str(today),"openfootball":{"status":raw.get("status","unavailable"),"history":raw.get("history"),"leagues":leagues},"openligadb":probe(today,getter),"openligadb_pl":probe(today,getter,"pl",380),"odds":"not_connected","additional_leagues":[{"slug":slug,"league":name,**probe(today,getter,slug,expected)} for slug,name,expected,_ in LEAGUES if slug not in ("pl","bl1")]}
     (site/"data-health.json").write_text(json.dumps(result,ensure_ascii=False,allow_nan=False),encoding="utf-8")
     esc=lambda x:html.escape(str(x if x is not None else "–"))
     table="".join("<tr><td>"+esc(x["league"])+"</td><td>"+esc(x["latest"])+"</td><td>"+esc("; ".join(x["reasons"]) or "Godkänd")+"</td></tr>" for x in leagues)
     a=result["openligadb"]
-    status={"candidate":"Kandidat – inte aktiverad i modellen","blocked":"Datakontroll underkänd","unavailable":"Kunde inte verifieras"}[a["status"]]
+    status={"candidate":"Källdata godkänd – prognoser kräver modellkontroll","blocked":"Datakontroll underkänd","unavailable":"Kunde inte verifieras"}[a["status"]]
     page='''<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Football AI – Datakvalitet</title><style>body{background:#101b28;color:#f1f5f9;font:16px/1.55 system-ui;margin:0}main{max-width:760px;margin:auto;padding:20px}section{background:#1b2b3c;border:1px solid #34495d;border-radius:14px;padding:16px;margin:15px 0}a{color:#8edfc8}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #34495d;overflow-wrap:anywhere}small{color:#aec2d2}</style><main><a href="./">← Football AI</a><h1>Datakvalitet</h1>'''
     page+=f"<p>Kontrolldatum: {esc(today)}</p><section><h2>OpenFootball – aktiv datakälla</h2><p>Status: {esc(raw.get('status','unavailable'))} · Historiska resultat: {esc(raw.get('history'))}</p><table><tr><th>Liga</th><th>Senaste resultat</th><th>Kontroll</th></tr>{table}</table><p><a href='https://github.com/openfootball/football.json'>OpenFootball (CC0)</a></p></section>"
-    page+=f"<section><h2>OpenLigaDB – Bundesliga</h2><p>{esc(status)}</p><p>Senaste resultat: {esc(a.get('latest'))}<br>Avslutade matcher: {esc(a.get('results'))}<br>Tidigare matcher utan slutresultat: {esc(a.get('missing_past'))}<br>Kommande 7 dagar: {esc(a.get('fixtures_next_7_days'))}</p><p>Data: <a href='https://www.openligadb.de/en/license'>OpenLigaDB (ODbL 1.0)</a>. Endast sammanfattande kvalitetskontroll. Ingen ny databas eller modellträning från denna källa.</p></section><section><h2>Odds</h2><p>Ingen oddsfeed ansluten. Ingen verifierad lönsamhet.</p></section></main></html>"
+    page+=f"<section><h2>OpenLigaDB – Bundesliga</h2><p>{esc(status)}</p><p>Senaste resultat: {esc(a.get('latest'))}<br>Avslutade matcher: {esc(a.get('results'))}<br>Tidigare matcher utan slutresultat: {esc(a.get('missing_past'))}<br>Kommande 7 dagar: {esc(a.get('fixtures_next_7_days'))}</p><p>Data: <a href='https://www.openligadb.de/en/license'>OpenLigaDB (ODbL 1.0)</a>. Datakontroll. Prognosmotorn kontrollerar även matchidentiteter och historik.</p></section><section><h2>Odds</h2><p>Ingen oddsfeed ansluten. Ingen verifierad lönsamhet.</p></section></main></html>"
     pl=result["openligadb_pl"]
-    pl_status={"candidate":"Kandidat – inte aktiverad i modellen","blocked":"Datakontroll underkänd","unavailable":"Kunde inte verifieras"}[pl["status"]]
-    block=f"<section><h2>OpenLigaDB – Premier League</h2><p>{esc(pl_status)}</p><p>Senaste resultat: {esc(pl.get('latest'))}<br>Avslutade matcher: {esc(pl.get('results'))}<br>Tidigare matcher utan slutresultat: {esc(pl.get('missing_past'))}<br>Kommande 7 dagar: {esc(pl.get('fixtures_next_7_days'))}</p><p>Data: <a href='https://www.openligadb.de/en/license'>OpenLigaDB (ODbL 1.0)</a>. Endast kvalitetskontroll.</p></section>"
+    pl_status={"candidate":"Källdata godkänd – prognoser kräver modellkontroll","blocked":"Datakontroll underkänd","unavailable":"Kunde inte verifieras"}[pl["status"]]
+    block=f"<section><h2>OpenLigaDB – Premier League</h2><p>{esc(pl_status)}</p><p>Senaste resultat: {esc(pl.get('latest'))}<br>Avslutade matcher: {esc(pl.get('results'))}<br>Tidigare matcher utan slutresultat: {esc(pl.get('missing_past'))}<br>Kommande 7 dagar: {esc(pl.get('fixtures_next_7_days'))}</p><p>Data: <a href='https://www.openligadb.de/en/license'>OpenLigaDB (ODbL 1.0)</a>. Datakontroll. Prognosmotorn gör ytterligare validering.</p></section>"
     page=page.replace("<section><h2>Odds</h2>",block+"<section><h2>Odds</h2>",1)
+    extra=""
+    for l in result["additional_leagues"]:
+        s={"candidate":"Källdata godkänd","blocked":"Datakontroll underkänd","unavailable":"Kunde inte verifieras"}[l["status"]]
+        extra+=f"<section><h2>OpenLigaDB – {esc(l['league'])}</h2><p>{esc(s)}</p><p>Senaste resultat: {esc(l.get('latest'))}<br>Avslutade matcher: {esc(l.get('results'))}<br>Tidigare matcher utan slutresultat: {esc(l.get('missing_past'))}<br>Kommande 7 dagar: {esc(l.get('fixtures_next_7_days'))}</p><p>Datakälla: OpenLigaDB (ODbL 1.0).</p></section>"
+    page=page.replace("<section><h2>Odds</h2>",extra+"<section><h2>Odds</h2>",1)
     (site/"data-health.html").write_text(page,encoding="utf-8")
     index=site/"index.html"; body=index.read_text(encoding="utf-8")
     link='<p style="margin:12px 0"><a href="data-health.html">Se senaste datakvalitetskontrollen</a></p>'
