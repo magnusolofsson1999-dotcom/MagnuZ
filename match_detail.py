@@ -5,6 +5,7 @@ from pathlib import Path
 from current_research import UK, poisson
 from prospective import check_probs
 from mobile_home import decorate
+from league_registry import NAMES
 
 def utc(value):
     dt=datetime.fromisoformat(value)
@@ -33,7 +34,7 @@ def detail(report,snapshots,now):
     output=[]
     for l in report["leagues"]:
         slug=l["slug"]
-        if slug not in ("pl","bl1") or l["status"]!="ok" or l.get("quality",{}).get("status")!="candidate":continue
+        if slug not in NAMES or l["status"]!="ok" or l.get("quality",{}).get("status")!="candidate":continue
         snap=snapshots.get(slug)
         if not snap or utc(snap["retrieved_utc"])!=made or snap.get("source")!=l.get("source"):continue
         rows=snap["matches"];by_id={r["id"]:r for r in rows}
@@ -56,7 +57,7 @@ def detail(report,snapshots,now):
 
 def publish(site):
     site=Path(site);r=json.loads((site/"current-research.json").read_text())
-    snaps={s:json.loads((site/f"openligadb-{s}.json").read_text()) for s in ("pl","bl1") if (site/f"openligadb-{s}.json").is_file()}
+    snaps={s:json.loads((site/f"openligadb-{s}.json").read_text()) for s in NAMES if (site/f"openligadb-{s}.json").is_file()}
     out=detail(r,snaps,datetime.now(timezone.utc))
     (site/"match-detail.json").write_text(json.dumps(out,ensure_ascii=False,allow_nan=False),encoding="utf-8")
     page=Path(__file__).with_name("match-detail.html").read_text(encoding="utf-8")
@@ -69,7 +70,7 @@ def publish(site):
     index=site/"index.html";s=index.read_text(encoding="utf-8")
     anchor='Free Edition · version 1.9'
     if anchor not in s:raise ValueError("Dashboard version anchor missing")
-    s=s.replace(anchor,"Free Edition · version 2.0",1)
+    s=s.replace(anchor,"Free Edition · version 2.1",1)
     anchor='<a href="current-research.html">Visa matchanalysen</a>'
     if anchor not in s:raise ValueError("Dashboard link anchor missing")
     index.write_text(s.replace(anchor,anchor+'<p><a href="match-detail.html">Detaljerad lagjämförelse</a></p>',1),encoding="utf-8")
