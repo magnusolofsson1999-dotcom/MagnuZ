@@ -29,6 +29,8 @@ on:
       - 'match_detail.py'
       - 'match-detail.html'
       - 'test_match_detail.py'
+      - 'league_registry.py'
+      - 'test_league_registry.py'
   schedule:
     - cron: '17 1,7,13,19 * * *'
 permissions:
@@ -168,6 +170,8 @@ jobs:
         run: python -m unittest -v test_mobile_home
       - name: Assemble mobile dashboard and navigation
         run: python mobile_home.py --site "$RUNNER_TEMP/football-ai/public_site"
+      - name: Verify expanded league registry
+        run: python -m unittest -v test_league_registry
       - name: Verify detailed match analysis
         run: python -m unittest -v test_match_detail
       - name: Publish detailed match analysis
