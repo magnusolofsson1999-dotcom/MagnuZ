@@ -23,6 +23,9 @@ on:
       - 'team_explorer.py'
       - 'team-explorer.html'
       - 'test_team_explorer.py'
+      - 'mobile_home.py'
+      - 'mobile-home.html'
+      - 'test_mobile_home.py'
   schedule:
     - cron: '17 1,7,13,19 * * *'
 permissions:
@@ -158,6 +161,10 @@ jobs:
               git push origin HEAD:main
             fi
           fi
+      - name: Verify mobile dashboard
+        run: python -m unittest -v test_mobile_home
+      - name: Assemble mobile dashboard and navigation
+        run: python mobile_home.py --site "$RUNNER_TEMP/football-ai/public_site"
       - name: Package website only
         uses: actions/upload-pages-artifact@v4
         with:
