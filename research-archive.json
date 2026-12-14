@@ -1,0 +1,156 @@
+{
+  "method": "Poisson, 730 dagars historik, 180 dagars halveringstid, fem viktade priormatcher, minst 80 ligamatcher och fem hemmamatcher respektive bortamatcher. Ingen kalibrering. Historisk jämförelse med tidigare ligafrekvenser (Laplace-utjämning). Samma datum eller senare utesluts. Utforskande efterhandsutvärdering; ingen verifierad framtida prestanda eller lönsamhet.",
+  "train": "2023/24",
+  "test": "2024/25",
+  "markets": [
+    "1X2",
+    "Över/under 1,5 mål",
+    "Över/under 2,5 mål",
+    "Över/under 3,5 mål",
+    "Båda lagen gör mål"
+  ],
+  "results": [
+    {
+      "league": "Bundesliga",
+      "history": 612,
+      "test_fixtures": 306,
+      "sources": [
+        {
+          "path": "2023-24/de.1.json",
+          "sha": "2c41078e751d914f24bfe7e55c5567cea70a4aee"
+        },
+        {
+          "path": "2024-25/de.1.json",
+          "sha": "9921b1d8485429913ff6d161500beb519d8b0e51"
+        }
+      ],
+      "metrics": [
+        {
+          "n": 286,
+          "accuracy": 0.4825174825174825,
+          "brier": 0.6245768647339959,
+          "baseline": 0.661068488000115
+        },
+        {
+          "n": 286,
+          "accuracy": 0.8111888111888111,
+          "brier": 0.15324467911970904,
+          "baseline": 0.15399584899940716
+        },
+        {
+          "n": 286,
+          "accuracy": 0.6433566433566433,
+          "brier": 0.23676340600081486,
+          "baseline": 0.24027523098838077
+        },
+        {
+          "n": 286,
+          "accuracy": 0.5244755244755245,
+          "brier": 0.24614673638161003,
+          "baseline": 0.24682531313844946
+        },
+        {
+          "n": 286,
+          "accuracy": 0.5909090909090909,
+          "brier": 0.2422514897709656,
+          "baseline": 0.24490045731165677
+        }
+      ]
+    },
+    {
+      "league": "La Liga",
+      "history": 760,
+      "test_fixtures": 380,
+      "sources": [
+        {
+          "path": "2023-24/es.1.json",
+          "sha": "a9d391f61af872bb9f456951d2f71f10d9e10704"
+        },
+        {
+          "path": "2024-25/es.1.json",
+          "sha": "775505b9e30785ecca8a9070345cecaf1bc03660"
+        }
+      ],
+      "metrics": [
+        {
+          "n": 352,
+          "accuracy": 0.5056818181818182,
+          "brier": 0.5966073162705166,
+          "baseline": 0.6501042884547887
+        },
+        {
+          "n": 352,
+          "accuracy": 0.7244318181818182,
+          "brier": 0.19513027942932107,
+          "baseline": 0.19999158840444944
+        },
+        {
+          "n": 352,
+          "accuracy": 0.6051136363636364,
+          "brier": 0.24012431549951438,
+          "baseline": 0.25030514191265074
+        },
+        {
+          "n": 352,
+          "accuracy": 0.7528409090909091,
+          "brier": 0.1728514995116677,
+          "baseline": 0.18384022979720974
+        },
+        {
+          "n": 352,
+          "accuracy": 0.5767045454545454,
+          "brier": 0.24619110429806235,
+          "baseline": 0.2497386071067832
+        }
+      ]
+    },
+    {
+      "league": "Ligue 1",
+      "history": 612,
+      "test_fixtures": 306,
+      "sources": [
+        {
+          "path": "2023-24/fr.1.json",
+          "sha": "a5c5c479bd14c4581931219a41687d9938e4dc1e"
+        },
+        {
+          "path": "2024-25/fr.1.json",
+          "sha": "8bc6ec90c62fa423386ec60473cfa6236419a636"
+        }
+      ],
+      "metrics": [
+        {
+          "n": 278,
+          "accuracy": 0.5611510791366906,
+          "brier": 0.5713548436905852,
+          "baseline": 0.638225138985141
+        },
+        {
+          "n": 278,
+          "accuracy": 0.8201438848920863,
+          "brier": 0.1483023346710498,
+          "baseline": 0.15003710888787908
+        },
+        {
+          "n": 278,
+          "accuracy": 0.5719424460431655,
+          "brier": 0.24098767475077332,
+          "baseline": 0.2478315439336259
+        },
+        {
+          "n": 278,
+          "accuracy": 0.6546762589928058,
+          "brier": 0.2281646881322966,
+          "baseline": 0.22943867176141836
+        },
+        {
+          "n": 278,
+          "accuracy": 0.5539568345323741,
+          "brier": 0.24835503018990768,
+          "baseline": 0.24584183064806445
+        }
+      ]
+    }
+  ],
+  "source": "OpenFootball (CC0), https://github.com/openfootball/football.json"
+}
