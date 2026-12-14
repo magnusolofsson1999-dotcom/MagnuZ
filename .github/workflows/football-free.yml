@@ -1,0 +1,86 @@
+name: Football AI Free
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 7 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: football-ai-free
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Verify and unpack the approved AI package
+        run: |
+          test -f football_ai_free.zip
+          echo '6170ed6676d13a074676c514efcb1f42d5aa262eb2bae6b16ecdcda16dc25a19  football_ai_free.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/football-ai"
+          unzip -q football_ai_free.zip -d "$RUNNER_TEMP/football-ai"
+          mkdir -p "$RUNNER_TEMP/football-ai/.free-state"
+          if [ -f state/daily.sqlite ]; then cp state/daily.sqlite "$RUNNER_TEMP/football-ai/.free-state/daily.sqlite"; fi
+      - name: Prepare historical fallback
+        run: |
+          cd "$RUNNER_TEMP/football-ai"
+          python free_bootstrap.py --site public_site
+      - name: Install free analysis libraries
+        id: deps
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP/football-ai"
+          python -m pip install -r requirements.txt
+      - name: Run analysis and validate output
+        id: analysis
+        if: steps.deps.outcome == 'success'
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP/football-ai"
+          python free_run.py --state .free-state --site public_site
+      - name: Restore historical fallback
+        if: steps.deps.outcome != 'success' || steps.analysis.outcome != 'success'
+        run: |
+          cd "$RUNNER_TEMP/football-ai"
+          python free_bootstrap.py --site public_site
+      - name: Persist anonymous football research state
+        if: steps.analysis.outcome == 'success'
+        run: |
+          if [ -f "$RUNNER_TEMP/football-ai/.free-state/daily.sqlite" ]; then
+            mkdir -p state
+            cp "$RUNNER_TEMP/football-ai/.free-state/daily.sqlite" state/daily.sqlite
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- state/daily.sqlite
+            if ! git diff --cached --quiet; then
+              git commit -m 'Update research match ledger [skip ci]'
+              git push origin HEAD:main
+            fi
+          fi
+      - name: Package website only
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/football-ai/public_site
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy free GitHub Pages site
+        id: deployment
+        uses: actions/deploy-pages@v4
