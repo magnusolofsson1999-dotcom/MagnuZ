@@ -20,6 +20,9 @@ on:
       - 'test_shadow.py'
       - 'event_archive.py'
       - 'test_event_archive.py'
+      - 'team_explorer.py'
+      - 'team-explorer.html'
+      - 'test_team_explorer.py'
   schedule:
     - cron: '17 1,7,13,19 * * *'
 permissions:
@@ -136,6 +139,22 @@ jobs:
             git add -- state/event-archive.json
             if ! git diff --cached --quiet; then
               git commit -m 'Save historical event research summary [skip ci]'
+              git push origin HEAD:main
+            fi
+          fi
+      - name: Verify team and player statistics
+        run: python -m unittest -v test_team_explorer
+      - name: Publish historical team and player explorer
+        run: |
+          refresh=""
+          if [ "$GITHUB_EVENT_NAME" = "push" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then refresh="--refresh"; fi
+          python team_explorer.py --site "$RUNNER_TEMP/football-ai/public_site" --state state/team-explorer.json $refresh
+          if [ -f state/team-explorer.json ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- state/team-explorer.json
+            if ! git diff --cached --quiet; then
+              git commit -m 'Save historical team and player statistics [skip ci]'
               git push origin HEAD:main
             fi
           fi
