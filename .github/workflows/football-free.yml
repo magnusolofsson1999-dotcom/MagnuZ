@@ -9,6 +9,9 @@ on:
       - 'test_source_health.py'
       - 'research-archive.html'
       - 'research-archive.json'
+      - 'current_research.py'
+      - 'current-research.html'
+      - 'test_current_research.py'
   schedule:
     - cron: '17 7 * * *'
 permissions:
@@ -90,6 +93,10 @@ jobs:
           link='<p style="margin:12px 0"><a href="research-archive.html">Historiska tester – tre nya ligor</a></p>'
           index.write_text(s.replace(anchor,anchor+link,1),encoding="utf-8")
           PY
+      - name: Test experimental current-season model
+        run: python -m unittest -v test_current_research
+      - name: Generate current-season research forecasts
+        run: python current_research.py --site "$RUNNER_TEMP/football-ai/public_site"
       - name: Package website only
         uses: actions/upload-pages-artifact@v4
         with:
