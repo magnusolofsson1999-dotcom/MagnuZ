@@ -1,6 +1,14 @@
 name: Football AI Free
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/football-free.yml'
+      - 'source_health.py'
+      - 'test_source_health.py'
+      - 'research-archive.html'
+      - 'research-archive.json'
   schedule:
     - cron: '17 7 * * *'
 permissions:
@@ -69,6 +77,19 @@ jobs:
         run: python -m unittest -v test_source_health
       - name: Publish source-quality diagnostics
         run: python source_health.py --report "$RUNNER_TEMP/football-ai/.free-state/report.json" --site "$RUNNER_TEMP/football-ai/public_site"
+      - name: Publish historical league archive
+        run: |
+          cp research-archive.html research-archive.json "$RUNNER_TEMP/football-ai/public_site/"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          index=Path(os.environ["RUNNER_TEMP"])/"football-ai/public_site/index.html"
+          s=index.read_text(encoding="utf-8")
+          anchor="</header>"
+          if anchor not in s: raise ValueError("Missing header")
+          link='<p style="margin:12px 0"><a href="research-archive.html">Historiska tester – tre nya ligor</a></p>'
+          index.write_text(s.replace(anchor,anchor+link,1),encoding="utf-8")
+          PY
       - name: Package website only
         uses: actions/upload-pages-artifact@v4
         with:
