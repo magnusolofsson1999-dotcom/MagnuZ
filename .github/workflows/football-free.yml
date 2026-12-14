@@ -14,6 +14,8 @@ on:
       - 'test_current_research.py'
       - 'prospective.py'
       - 'test_prospective.py'
+      - 'benchmark.py'
+      - 'test_benchmark.py'
   schedule:
     - cron: '17 1,7,13,19 * * *'
 permissions:
@@ -101,12 +103,15 @@ jobs:
         run: python current_research.py --site "$RUNNER_TEMP/football-ai/public_site"
       - name: Verify prospective tracking
         run: python -m unittest -v test_prospective
+      - name: Verify prospective baseline
+        run: python -m unittest -v test_benchmark
       - name: Register forecasts and settle completed matches
         run: |
           python prospective.py --site "$RUNNER_TEMP/football-ai/public_site" --state state/prospective-ledger.json
+          python benchmark.py --site "$RUNNER_TEMP/football-ai/public_site" --state state/benchmark-ledger.json --ledger state/prospective-ledger.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- state/prospective-ledger.json
+          git add -- state/prospective-ledger.json state/benchmark-ledger.json
           if ! git diff --cached --quiet; then
             git commit -m 'Update prospective research ledger [skip ci]'
             git push origin HEAD:main
