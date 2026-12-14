@@ -38,6 +38,8 @@ on:
       - 'test_release25.py'
       - 'state_guard.py'
       - 'test_state_guard.py'
+      - 'calibration.py'
+      - 'test_calibration.py'
   schedule:
     - cron: '17 1,7,13,19 * * *'
 permissions:
@@ -161,8 +163,12 @@ jobs:
         run: |
           python -m unittest -v test_state_guard
           python state_guard.py --root .
-      - name: Assemble Football AI 2.6
+      - name: Assemble Football AI 2.7
         run: python release25.py --site "$RUNNER_TEMP/football-ai/public_site"
+      - name: Test prospective calibration diagnostics
+        run: python -m unittest -v test_calibration
+      - name: Publish calibration report
+        run: python calibration.py --site "$RUNNER_TEMP/football-ai/public_site" --ledger state/prospective-ledger.json
       - name: Package website only
         uses: actions/upload-pages-artifact@v4
         with:
