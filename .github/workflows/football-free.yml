@@ -65,6 +65,10 @@ jobs:
               git push origin HEAD:main
             fi
           fi
+      - name: Verify source audit
+        run: python -m unittest -v test_source_health
+      - name: Publish source-quality diagnostics
+        run: python source_health.py --report "$RUNNER_TEMP/football-ai/.free-state/report.json" --site "$RUNNER_TEMP/football-ai/public_site"
       - name: Package website only
         uses: actions/upload-pages-artifact@v4
         with:
