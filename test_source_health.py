@@ -9,6 +9,15 @@ class TestSourceHealth(unittest.TestCase):
     def test_stale(self):
         r=assess([row(1,"2026-09-20",True),row(2,"2026-12-19",False)],TODAY)
         self.assertEqual(r["status"],"blocked");self.assertEqual(r["fixtures_next_7_days"],1)
+    def test_premier_league_probe(self):
+        calls=[]
+        def getter(url):
+            calls.append(url)
+            return [row(1,"2026-12-13",True)]
+        result=probe(TODAY,getter,"pl",380)
+        self.assertEqual(calls,["https://api.openligadb.de/getmatchdata/pl/2026"])
+        self.assertEqual(result["status"],"blocked")
+        self.assertEqual(result["results"],1)
     def test_duplicates(self):
         with self.assertRaises(ValueError):assess([row(1,"2026-12-13",True)]*2,TODAY)
     def test_missing(self):
